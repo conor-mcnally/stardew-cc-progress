@@ -15,14 +15,15 @@ internal sealed class ProgressMenu : IClickableMenu
     private const int HeaderHeight = 72;
 
     private readonly string header;
-    private readonly IReadOnlyList<PanelLine> lines;
+    private readonly IReadOnlyList<PanelLine> source;
+    private IReadOnlyList<PanelLine> lines = Array.Empty<PanelLine>();
     private readonly Dictionary<string, Item> icons = new();
     private int scroll;
 
     public ProgressMenu(CcSummary summary, IReadOnlySet<NeedMatch> useful)
     {
         header = PanelLines.Header(summary);
-        lines = PanelLines.Build(summary, useful, GameReader.ItemName, GameReader.BundleName);
+        source = PanelLines.Build(summary, useful, GameReader.ItemName, GameReader.BundleName);
         Layout();
     }
 
@@ -33,6 +34,12 @@ internal sealed class ProgressMenu : IClickableMenu
     {
         var vp = Game1.uiViewport;
         width = Math.Clamp((int)(vp.Width * 0.6f), Math.Min(640, vp.Width - 32), 1000);
+
+        // Wrap messages (e.g. the Joja one) into one row per line, so the box is sized to fit them.
+        lines = source.SelectMany(l => l.Kind != PanelLineKind.Message
+                ? new[] { l }
+                : Game1.parseText(l.Text, Game1.smallFont, width - Pad * 2).Split('\n').Select(t => l with { Text = t }))
+            .ToList();
         height = Math.Min((int)(vp.Height * 0.85f), Pad * 2 + HeaderHeight + lines.Count * LineHeight);
         xPositionOnScreen = (vp.Width - width) / 2;
         yPositionOnScreen = (vp.Height - height) / 2;
@@ -117,7 +124,7 @@ internal sealed class ProgressMenu : IClickableMenu
                 break;
 
             default:
-                b.DrawString(font, Game1.parseText(line.Text, font, innerWidth), new Vector2(left, y), Game1.textColor);
+                b.DrawString(font, line.Text, new Vector2(left, y), Game1.textColor);
                 break;
         }
     }

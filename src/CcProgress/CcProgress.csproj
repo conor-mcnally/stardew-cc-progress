@@ -7,9 +7,12 @@
     <CheckEolTargetFramework>false</CheckEolTargetFramework>
     <AssemblyName>CcProgress</AssemblyName>
     <RootNamespace>CcProgress</RootNamespace>
-    <GamePath>$(HOME)/Library/Application Support/Steam/steamapps/common/Stardew Valley/Contents/MacOS</GamePath>
     <ModFolderName>CC Progress</ModFolderName>
     <EnableModZip>false</EnableModZip>
+  </PropertyGroup>
+  <!-- macOS Steam install; elsewhere ModBuildConfig finds the game itself (or set GamePath). -->
+  <PropertyGroup Condition="'$(GamePath)' == '' And Exists('$(HOME)/Library/Application Support/Steam/steamapps/common/Stardew Valley/Contents/MacOS')">
+    <GamePath>$(HOME)/Library/Application Support/Steam/steamapps/common/Stardew Valley/Contents/MacOS</GamePath>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Pathoschild.Stardew.ModBuildConfig" Version="4.4.0" />

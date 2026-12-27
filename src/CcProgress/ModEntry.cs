@@ -1,6 +1,7 @@
 using CcProgress.Core;
 using StardewModdingAPI;
 using StardewModdingAPI.Events;
+using StardewModdingAPI.Utilities;
 using StardewValley;
 
 namespace CcProgress;
@@ -8,8 +9,12 @@ namespace CcProgress;
 public sealed class ModEntry : Mod
 {
     private ModConfig config = new();
-    private CcSummary summary = CcSummary.Empty;
-    private IReadOnlySet<NeedMatch> useful = new HashSet<NeedMatch>();
+
+    // Per screen, so each split-screen co-op player gets their own inventory highlights.
+    private readonly PerScreen<CcSummary> summaryPerScreen = new(() => CcSummary.Empty);
+    private readonly PerScreen<IReadOnlySet<NeedMatch>> usefulPerScreen = new(() => new HashSet<NeedMatch>());
+    private CcSummary summary { get => summaryPerScreen.Value; set => summaryPerScreen.Value = value; }
+    private IReadOnlySet<NeedMatch> useful { get => usefulPerScreen.Value; set => usefulPerScreen.Value = value; }
 
     public override void Entry(IModHelper helper)
     {
@@ -17,7 +22,7 @@ public sealed class ModEntry : Mod
 
         helper.Events.GameLoop.SaveLoaded += (_, _) => Refresh();
         helper.Events.GameLoop.DayStarted += (_, _) => Refresh();
-        helper.Events.GameLoop.ReturnedToTitle += (_, _) => { summary = CcSummary.Empty; useful = new HashSet<NeedMatch>(); };
+        helper.Events.GameLoop.ReturnedToTitle += (_, _) => { summaryPerScreen.ResetAllScreens(); usefulPerScreen.ResetAllScreens(); };
         helper.Events.GameLoop.UpdateTicked += OnUpdateTicked;
         helper.Events.Display.RenderedHud += OnRenderedHud;
         helper.Events.Input.ButtonsChanged += OnButtonsChanged;

@@ -19,8 +19,12 @@ It reads bundle data from your save, so remixed bundles work. It's read-only: it
 
 | Setting | Default | What it does |
 |---|---|---|
-| `ToggleKey` | `F8` | Opens and closes the panel. Any SMAPI keybind works, e.g. `"LeftShift + C"`. |
+| `ToggleKey` | `F8` | Opens and closes the panel. Any [SMAPI keybind](https://stardewvalleywiki.com/Modding:Player_Guide/Key_Bindings) works, e.g. `"LeftShift + C"`, or several: `"F8, LeftShift + C"`. |
 | `ShowHudLine` | `true` | Shows the faint progress line in the top-left corner. |
+
+On a Mac the top-row keys control media by default, so press **fn + F8**, or set another key like `"LeftShift + C"`.
+
+Works on Windows, macOS and Linux: it's the same mod on every platform.
 
 ## Build from source
 
@@ -31,7 +35,7 @@ dotnet test     # core logic tests
 dotnet build    # builds and copies the mod into your game's Mods folder
 ```
 
-The game path is set in `src/CcProgress/CcProgress.csproj` (`GamePath`) for the macOS Steam install. Remove that line to let [ModBuildConfig](https://www.nuget.org/packages/Pathoschild.Stardew.ModBuildConfig) find your game, or point it at your own install.
+[ModBuildConfig](https://www.nuget.org/packages/Pathoschild.Stardew.ModBuildConfig) finds your game automatically on Windows, macOS and Linux. If it can't, pass the path: `dotnet build -p:GamePath="C:\Program Files (x86)\Steam\steamapps\common\Stardew Valley"`.
 
 `src/CcProgress.Core` has all of the parsing, counting and inventory-matching logic, with no game references, and it's covered by the tests in `tests/`. `src/CcProgress` is the thin SMAPI layer that reads game state and draws.
 
