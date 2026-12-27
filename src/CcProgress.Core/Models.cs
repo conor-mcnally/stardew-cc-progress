@@ -1,9 +1,14 @@
 namespace CcProgress.Core;
 
-/// <summary>One requirement in a bundle. ItemId "-1" means gold, with Quantity as the amount.</summary>
+/// <summary>
+/// One requirement in a bundle. ItemId "-1" means gold, with Quantity as the amount.
+/// Any other negative id is an item category ("any egg" is -5), as remixed bundles use.
+/// </summary>
 public sealed record BundleItem(string ItemId, int Quantity, int Quality)
 {
     public bool IsGold => ItemId == "-1";
+    public int? CategoryId => !IsGold && int.TryParse(ItemId, out int n) && n < 0 ? n : null;
+    public bool IsCategory => CategoryId.HasValue;
 }
 
 public sealed record BundleDefinition(

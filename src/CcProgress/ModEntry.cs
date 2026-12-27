@@ -69,6 +69,6 @@ public sealed class ModEntry : Mod
     private void OnRenderedHud(object? sender, RenderedHudEventArgs e)
     {
         if (config.ShowHudLine && summary.State == SummaryState.InProgress && !Game1.eventUp)
-            HudLine.Draw(e.SpriteBatch, summary, useful.Count > 0);
+            HudLine.Draw(e.SpriteBatch, summary, InventoryMatcher.CarryingDonatable(summary, useful));
     }
 }

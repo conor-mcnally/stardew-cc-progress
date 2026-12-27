@@ -68,7 +68,9 @@ internal sealed class ProgressMenu : IClickableMenu
 
         int left = xPositionOnScreen + Pad;
         int top = yPositionOnScreen + Pad;
-        Utility.drawTextWithShadow(b, header, Game1.dialogueFont, new Vector2(left, top), Game1.textColor);
+        // The big font only if the header fits; on narrow windows or high UI scale use the small one.
+        var headerFont = Game1.dialogueFont.MeasureString(header).X <= width - Pad * 2 - 48 ? Game1.dialogueFont : Game1.smallFont;
+        Utility.drawTextWithShadow(b, Game1.parseText(header, headerFont, width - Pad * 2 - 48), headerFont, new Vector2(left, top), Game1.textColor);
 
         int y = top + HeaderHeight;
         foreach (var line in lines.Skip(scroll).Take(VisibleLines))
@@ -107,10 +109,10 @@ internal sealed class ProgressMenu : IClickableMenu
                 break;
 
             case PanelLineKind.Item:
-                int textX = left + 56;
-                if (line.Item is { IsGold: false } item)
-                    Icon(item).drawInMenu(b, new Vector2(left + 40 - 16, y - 14), 0.5f, 1f, 0.9f, StackDrawType.Hide, Color.White, false);
-                b.DrawString(font, (line.Highlight ? "> " : "") + line.Text, new Vector2(textX + 8, y),
+                // drawInMenu centres a 32px icon (scale 0.5) at location + 32, so it spans left+40..left+72.
+                if (line.Item is not null && GameReader.IconItemId(line.Item) is { } iconId)
+                    Icon(iconId).drawInMenu(b, new Vector2(left + 24, y - 14), 0.5f, 1f, 0.9f, StackDrawType.Hide, Color.White, false);
+                b.DrawString(font, (line.Highlight ? "> " : "") + line.Text, new Vector2(left + 80, y),
                     line.Highlight ? new Color(40, 140, 40) : Game1.textColor * 0.85f);
                 break;
 
@@ -120,10 +122,10 @@ internal sealed class ProgressMenu : IClickableMenu
         }
     }
 
-    private Item Icon(BundleItem item)
+    private Item Icon(string qualifiedId)
     {
-        if (!icons.TryGetValue(item.ItemId, out var icon))
-            icons[item.ItemId] = icon = ItemRegistry.Create("(O)" + item.ItemId, allowNull: true) ?? ItemRegistry.Create("(O)0");
+        if (!icons.TryGetValue(qualifiedId, out var icon))
+            icons[qualifiedId] = icon = ItemRegistry.Create(qualifiedId, allowNull: true) ?? ItemRegistry.Create("(O)0");
         return icon;
     }
 }
