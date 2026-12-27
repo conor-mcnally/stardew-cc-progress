@@ -29,7 +29,9 @@ public static class BundleParser
 
         string display = fields.Length > 6 && !string.IsNullOrWhiteSpace(fields[6]) ? fields[6] : name;
 
-        return new BundleDefinition(index, keyParts[0], name, display, items, slots);
+        int color = fields.Length > 3 && int.TryParse(fields[3], out int c) ? c : 0;
+
+        return new BundleDefinition(index, keyParts[0], name, display, items, slots, color);
     }
 
     public static IReadOnlyList<BundleDefinition> ParseAll(IReadOnlyDictionary<string, string> data)

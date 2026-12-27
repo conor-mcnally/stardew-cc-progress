@@ -17,7 +17,8 @@ public sealed record BundleDefinition(
     string Name,
     string DisplayName,
     IReadOnlyList<BundleItem> Items,
-    int SlotsRequired);
+    int SlotsRequired,
+    int Color = 0);
 
 public sealed record BundleStatus(
     BundleDefinition Bundle,

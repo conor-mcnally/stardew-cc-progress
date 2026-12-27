@@ -2,8 +2,8 @@
 
 A small [SMAPI](https://smapi.io) mod for Stardew Valley 1.6 that shows how far along your Community Centre is, without walking over there and opening every bundle scroll.
 
-- **A subtle corner line.** Faint text in the top-left: `CC 8/30  (1/6 rooms)`. It turns green with a `*` when you're carrying something an unfinished bundle needs. It hides during cutscenes, on the Joja route, and once the Community Centre is done.
-- **An F8 panel.** Every room with a progress bar, finished bundles ticked off in green, and for each open bundle how many slots are left plus the items that can still fill them (with quality and quantity). Items in your inventory that a bundle needs are highlighted.
+- **A subtle corner line.** Faint text in the top-left: `CC 8/30  (1/6 rooms)  F8`, ending with the key that opens the panel. It turns green with a `*` when you're carrying something an unfinished bundle needs. It hides during cutscenes, on the Joja route, and once the Community Centre is done.
+- **A panel of clickable bundles (F8).** One row per room with a progress bar and its bundles as the game's own bundle icons. Finished bundles show the completed flower. Click a bundle to open just that one: how many slots are left, and every item with its icon and quality, with donated ones crossed out. Only one bundle is open at a time, and it remembers the last one you opened. Bundles you can add to right now get a small green marker.
 
 It reads bundle data from your save, so remixed bundles work. It's read-only: it never changes your save, and it doesn't affect Steam achievements (Stardew doesn't turn those off for mods).
 
