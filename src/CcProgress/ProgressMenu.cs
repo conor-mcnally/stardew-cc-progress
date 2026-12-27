@@ -1,0 +1,129 @@
+using CcProgress.Core;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+using Microsoft.Xna.Framework.Input;
+using StardewValley;
+using StardewValley.Menus;
+
+namespace CcProgress;
+
+/// <summary>The F8 detail panel: rooms, bundles and the items each still needs. Draw and scroll only.</summary>
+internal sealed class ProgressMenu : IClickableMenu
+{
+    private const int LineHeight = 40;
+    private const int Pad = 36;
+    private const int HeaderHeight = 72;
+
+    private readonly string header;
+    private readonly IReadOnlyList<PanelLine> lines;
+    private readonly Dictionary<string, Item> icons = new();
+    private int scroll;
+
+    public ProgressMenu(CcSummary summary, IReadOnlySet<NeedMatch> useful)
+    {
+        header = PanelLines.Header(summary);
+        lines = PanelLines.Build(summary, useful, GameReader.ItemName, GameReader.BundleName);
+        Layout();
+    }
+
+    private int VisibleLines => Math.Max(1, (height - Pad * 2 - HeaderHeight) / LineHeight);
+    private int MaxScroll => Math.Max(0, lines.Count - VisibleLines);
+
+    private void Layout()
+    {
+        var vp = Game1.uiViewport;
+        width = Math.Clamp((int)(vp.Width * 0.6f), Math.Min(640, vp.Width - 32), 1000);
+        height = Math.Min((int)(vp.Height * 0.85f), Pad * 2 + HeaderHeight + lines.Count * LineHeight);
+        xPositionOnScreen = (vp.Width - width) / 2;
+        yPositionOnScreen = (vp.Height - height) / 2;
+        initializeUpperRightCloseButton();
+        scroll = Math.Clamp(scroll, 0, MaxScroll);
+    }
+
+    public override void gameWindowSizeChanged(Rectangle oldBounds, Rectangle newBounds) => Layout();
+
+    public override void receiveScrollWheelAction(int direction) => ScrollBy(direction > 0 ? -3 : 3);
+
+    public override void receiveKeyPress(Keys key)
+    {
+        if (key == Keys.Down) ScrollBy(1);
+        else if (key == Keys.Up) ScrollBy(-1);
+        else base.receiveKeyPress(key); // Escape / menu button closes
+    }
+
+    private void ScrollBy(int delta)
+    {
+        int next = Math.Clamp(scroll + delta, 0, MaxScroll);
+        if (next != scroll)
+        {
+            scroll = next;
+            Game1.playSound("shiny4");
+        }
+    }
+
+    public override void draw(SpriteBatch b)
+    {
+        b.Draw(Game1.fadeToBlackRect, new Rectangle(0, 0, Game1.uiViewport.Width, Game1.uiViewport.Height), Color.Black * 0.4f);
+        drawTextureBox(b, xPositionOnScreen, yPositionOnScreen, width, height, Color.White);
+
+        int left = xPositionOnScreen + Pad;
+        int top = yPositionOnScreen + Pad;
+        Utility.drawTextWithShadow(b, header, Game1.dialogueFont, new Vector2(left, top), Game1.textColor);
+
+        int y = top + HeaderHeight;
+        foreach (var line in lines.Skip(scroll).Take(VisibleLines))
+        {
+            DrawLine(b, line, left, y, width - Pad * 2);
+            y += LineHeight;
+        }
+
+        if (scroll > 0)
+            b.DrawString(Game1.smallFont, "^", new Vector2(xPositionOnScreen + width - Pad - 12, top + HeaderHeight - 28), Game1.textColor * 0.6f);
+        if (scroll < MaxScroll)
+            b.DrawString(Game1.smallFont, "v", new Vector2(xPositionOnScreen + width - Pad - 12, yPositionOnScreen + height - Pad - 20), Game1.textColor * 0.6f);
+
+        base.draw(b); // close button
+        drawMouse(b);
+    }
+
+    private void DrawLine(SpriteBatch b, PanelLine line, int left, int y, int innerWidth)
+    {
+        var font = Game1.smallFont;
+        switch (line.Kind)
+        {
+            case PanelLineKind.Room:
+                b.DrawString(font, line.Text, new Vector2(left, y), Game1.textColor);
+                int barX = left + innerWidth / 2, barW = innerWidth / 2, barY = y + 12;
+                b.Draw(Game1.staminaRect, new Rectangle(barX, barY, barW, 12), Color.Black * 0.25f);
+                b.Draw(Game1.staminaRect, new Rectangle(barX, barY, (int)(barW * (line.Progress ?? 0)), 12), new Color(92, 168, 60));
+                break;
+
+            case PanelLineKind.BundleDone:
+                b.DrawString(font, line.Text, new Vector2(left + 24, y), new Color(60, 120, 40) * 0.8f);
+                break;
+
+            case PanelLineKind.BundleOpen:
+                b.DrawString(font, line.Text, new Vector2(left + 24, y), Game1.textColor);
+                break;
+
+            case PanelLineKind.Item:
+                int textX = left + 56;
+                if (line.Item is { IsGold: false } item)
+                    Icon(item).drawInMenu(b, new Vector2(left + 40 - 16, y - 14), 0.5f, 1f, 0.9f, StackDrawType.Hide, Color.White, false);
+                b.DrawString(font, (line.Highlight ? "> " : "") + line.Text, new Vector2(textX + 8, y),
+                    line.Highlight ? new Color(40, 140, 40) : Game1.textColor * 0.85f);
+                break;
+
+            default:
+                b.DrawString(font, Game1.parseText(line.Text, font, innerWidth), new Vector2(left, y), Game1.textColor);
+                break;
+        }
+    }
+
+    private Item Icon(BundleItem item)
+    {
+        if (!icons.TryGetValue(item.ItemId, out var icon))
+            icons[item.ItemId] = icon = ItemRegistry.Create("(O)" + item.ItemId, allowNull: true) ?? ItemRegistry.Create("(O)0");
+        return icon;
+    }
+}

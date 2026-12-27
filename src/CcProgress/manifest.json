@@ -1,0 +1,12 @@
+{
+  "Name": "CC Progress",
+  "Author": "Conor McNally",
+  "Version": "1.0.0",
+  "Description": "Shows Community Centre bundle progress: a subtle HUD line, plus a detail panel on F8.",
+  "UniqueID": "ConorMcNally.CCProgress",
+  "EntryDll": "CcProgress.dll",
+  "MinimumApiVersion": "4.0.0",
+  "UpdateKeys": [
+    "GitHub:conor-mcnally/stardew-cc-progress"
+  ]
+}

@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CcProgress.Core/CcProgress.Core.csproj" />
+    <Project Path="src/CcProgress/CcProgress.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/CcProgress.Tests/CcProgress.Tests.csproj" />
+  </Folder>
+</Solution>

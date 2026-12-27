@@ -1,0 +1,40 @@
+# CC Progress
+
+A small [SMAPI](https://smapi.io) mod for Stardew Valley 1.6 that shows how far along your Community Centre is, without walking over there and opening every bundle scroll.
+
+- **A subtle corner line.** Faint text in the top-left: `CC 8/30  (1/6 rooms)`. It turns green with a `*` when you're carrying something an unfinished bundle needs. It hides during cutscenes, on the Joja route, and once the Community Centre is done.
+- **An F8 panel.** Every room with a progress bar, finished bundles ticked off in green, and for each open bundle how many slots are left plus the items that can still fill them (with quality and quantity). Items in your inventory that a bundle needs are highlighted.
+
+It reads bundle data from your save, so remixed bundles work. It's read-only: it never changes your save, and it doesn't affect Steam achievements (Stardew doesn't turn those off for mods).
+
+## Install
+
+1. Install [SMAPI](https://smapi.io).
+2. Download the latest release and unzip it into `Stardew Valley/Mods`.
+3. Launch the game through SMAPI.
+
+## Config
+
+`Mods/CC Progress/config.json` is created the first time you run the game:
+
+| Setting | Default | What it does |
+|---|---|---|
+| `ToggleKey` | `F8` | Opens and closes the panel. Any SMAPI keybind works, e.g. `"LeftShift + C"`. |
+| `ShowHudLine` | `true` | Shows the faint progress line in the top-left corner. |
+
+## Build from source
+
+You need the .NET SDK (6 or newer) and Stardew Valley with SMAPI installed.
+
+```sh
+dotnet test     # core logic tests
+dotnet build    # builds and copies the mod into your game's Mods folder
+```
+
+The game path is set in `src/CcProgress/CcProgress.csproj` (`GamePath`) for the macOS Steam install. Remove that line to let [ModBuildConfig](https://www.nuget.org/packages/Pathoschild.Stardew.ModBuildConfig) find your game, or point it at your own install.
+
+`src/CcProgress.Core` has all of the parsing, counting and inventory-matching logic, with no game references, and it's covered by the tests in `tests/`. `src/CcProgress` is the thin SMAPI layer that reads game state and draws.
+
+## Licence
+
+MIT
